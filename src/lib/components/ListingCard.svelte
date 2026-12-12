@@ -27,7 +27,7 @@
 	);
 </script>
 
-<a class="listing" href={listingPath(l)} style="--accent: {accent}">
+<article class="listing" style="--accent: {accent}">
 	{#if l.photos.length}
 		<img class="cover" src={l.photos[0]} alt="" loading="lazy" />
 	{/if}
@@ -40,7 +40,8 @@
 			<SaveButton id={l.id} {saved} />
 		</div>
 
-		<h2 class="title">{l.title}</h2>
+		<!-- The title link covers the whole card (::after); the save button sits above it. -->
+		<h2 class="title"><a class="cover-link" href={listingPath(l)}>{l.title}</a></h2>
 
 		{#if price}<p class="price mono">{price}</p>{/if}
 
@@ -61,10 +62,11 @@
 
 		<p class="ago mono">{timeAgo(l.published_at)}</p>
 	</div>
-</a>
+</article>
 
 <style>
 	.listing {
+		position: relative;
 		display: block;
 		overflow: hidden;
 		border-radius: var(--radius);
@@ -76,10 +78,31 @@
 			border-color 0.15s,
 			transform 0.15s;
 	}
+	.cover-link {
+		color: inherit;
+		text-decoration: none;
+	}
+	.cover-link::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+	.cover-link:focus-visible {
+		outline: none;
+	}
+	.listing:has(.cover-link:focus-visible) {
+		outline: 2px solid var(--gold);
+		outline-offset: 2px;
+	}
+	.top :global(.icon-btn) {
+		position: relative;
+		z-index: 1;
+	}
 	.listing:hover {
 		border-color: #4a443d;
 	}
-	.listing:active {
+	.listing:has(.cover-link:active) {
 		transform: scale(0.99);
 	}
 	.cover {
