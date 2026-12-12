@@ -140,11 +140,8 @@
 			<dl class="facts">
 				{#each rows as [icon, k, v]}
 					<div class="fact">
-						<span class="fact-icon"><Icon name={icon} size={17} /></span>
-						<div>
-							<dt>{k}</dt>
-							<dd>{v}</dd>
-						</div>
+						<dt><span class="fact-icon"><Icon name={icon} size={17} /></span>{k}</dt>
+						<dd>{v}</dd>
 					</div>
 				{/each}
 			</dl>
@@ -377,14 +374,19 @@
 		}
 	}
 	.fact {
-		display: flex;
-		gap: 10px;
+		display: grid;
+		grid-template-columns: 32px 1fr;
+		column-gap: 10px;
 		padding: 12px;
 		border-radius: 14px;
 		background: var(--surface);
 		border: 1px solid var(--line);
 	}
+	.fact dt {
+		display: contents;
+	}
 	.fact-icon {
+		grid-row: span 2;
 		display: grid;
 		place-items: center;
 		flex: none;
@@ -396,6 +398,7 @@
 	}
 	.fact dt {
 		font: 500 11px/1.4 var(--font-mono);
+		align-self: end;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		color: var(--muted);

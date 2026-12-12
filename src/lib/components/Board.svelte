@@ -28,6 +28,8 @@
 		[filters.cat, filters.min, filters.max, filters.posted, filters.type].filter(Boolean).length +
 			(filters.sort && filters.sort !== 'newest' ? 1 : 0)
 	);
+	// Bound (not value=) so text typed while the page is still loading survives hydration.
+	let q = $derived(filters.q ?? '');
 	const filtered = $derived(Boolean(filters.zone || filters.q || activeCount));
 
 	function hrefWith(key: string, value: string) {
@@ -72,7 +74,7 @@
 				<input
 					name="q"
 					type="search"
-					value={filters.q}
+					bind:value={q}
 					placeholder={isJobs ? 'Barista, labourer, Freo…' : 'Suburb, bills included…'}
 					enterkeyhint="search"
 					autocomplete="off"

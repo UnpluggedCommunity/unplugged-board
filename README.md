@@ -226,12 +226,28 @@ npm run check          # controllo errori
 | `src/lib/server/application.ts` | Prompt e logica delle email di candidatura |
 | `src/lib/server/gmail.ts` | Invio delle candidature dalla Gmail del membro (permesso `gmail.send`) |
 | `src/lib/server/extract.ts` | Lettura degli screenshot con l'AI (più annunci per volta) |
+| `supabase/migrations/` | Database, regole di accesso, tabella zone |
+| `extraction-prompt.md` | Il prompt di estrazione per l'AI |
+| `e2e/`, `tests/support/` | Test automatici del sito (vedi sotto) |
 
 **Nota tecnica:** sul piano gratuito Cloudflare concede ~10 ms di calcolo per richiesta. Per questo il
 lavoro pesante (ridimensionare e codificare immagini, costruire l'email con il CV) avviene nel browser;
 il server controlla e inoltra i dati così come sono.
-| `supabase/migrations/` | Database, regole di accesso, tabella zone |
-| `extraction-prompt.md` | Il prompt di estrazione per l'AI |
+
+## Test automatici
+
+Per lo staff non serve fare niente: è una sezione per chi sviluppa. I test aprono il sito in un browser
+vero e lo usano come farebbero un visitatore, un membro, lo staff e l'admin (43 prove). Girano **solo in
+locale**, con un database finto: non toccano mai il sito vero, Supabase, Gmail o Gemini.
+
+Servono PostgreSQL (14 o più) e il programma [PostgREST](https://github.com/PostgREST/postgrest/releases)
+(v12). Poi:
+
+```bash
+POSTGREST_BIN=/percorso/di/postgrest npm run test:e2e
+```
+
+Il piano dei test è in `docs/qa/test-plan.md`, i bug trovati e corretti in `docs/qa/bugs.md`.
 
 ## Sicurezza
 

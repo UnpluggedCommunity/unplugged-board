@@ -20,8 +20,32 @@
 	let step = $state(0);
 	let saving = $state(false);
 	let experience = $state<Experience[]>(p.experience.length ? p.experience : [{ ...EMPTY_EXPERIENCE }]);
-	const otherTickets = p.tickets.filter((t) => !COMMON_TICKETS.includes(t)).join(', ');
 	const bool = (v: boolean | null) => (v === true ? 'yes' : v === false ? 'no' : '');
+
+	// Every field is bound to this state: plain value= attributes would be re-applied
+	// (and wipe what the user typed) whenever the step changes.
+	let f = $state({
+		full_name: p.full_name ?? '',
+		phone: p.phone ?? '',
+		email: p.email ?? '',
+		suburb: p.suburb ?? '',
+		visa_type: p.visa_type ?? '',
+		visa_expiry: p.visa_expiry ?? '',
+		available_from: p.available_from ?? '',
+		goal: p.goal ?? '',
+		wanted_categories: [...p.wanted_categories],
+		licence: p.licence ?? '',
+		own_car: bool(p.own_car),
+		relocate: bool(p.relocate),
+		tickets: p.tickets.filter((t) => COMMON_TICKETS.includes(t)),
+		tickets_other: p.tickets.filter((t) => !COMMON_TICKETS.includes(t)).join(', '),
+		planned_tickets: p.planned_tickets.join(', '),
+		english_level: p.english_level ?? '',
+		languages: p.languages ?? '',
+		education: p.education ?? '',
+		strengths: p.strengths ?? '',
+		about: p.about ?? ''
+	});
 
 	function go(to: number) {
 		step = Math.max(0, Math.min(STEPS.length - 1, to));
@@ -65,10 +89,10 @@
 		<!-- 1. About you -->
 		<fieldset class="pane" class:show={step === 0}>
 			<legend class="section-label">1 · About you</legend>
-			<label class="field"><span>Full name *</span><input name="full_name" value={p.full_name ?? ''} autocomplete="name" /></label>
-			<label class="field"><span>Phone</span><input name="phone" type="tel" value={p.phone ?? ''} autocomplete="tel" placeholder="04xx xxx xxx" /></label>
-			<label class="field"><span>Email for employers' replies</span><input name="email" type="email" value={p.email ?? ''} autocomplete="email" /></label>
-			<label class="field"><span>Where do you live now?</span><input name="suburb" value={p.suburb ?? ''} placeholder="e.g. Scarborough, Perth" /></label>
+			<label class="field"><span>Full name *</span><input name="full_name" bind:value={f.full_name} autocomplete="name" /></label>
+			<label class="field"><span>Phone</span><input name="phone" type="tel" bind:value={f.phone} autocomplete="tel" placeholder="04xx xxx xxx" /></label>
+			<label class="field"><span>Email for employers' replies</span><input name="email" type="email" bind:value={f.email} autocomplete="email" /></label>
+			<label class="field"><span>Where do you live now?</span><input name="suburb" bind:value={f.suburb} placeholder="e.g. Scarborough, Perth" /></label>
 		</fieldset>
 
 		<!-- 2. Visa & goals -->
@@ -76,20 +100,20 @@
 			<legend class="section-label">2 · Visa & goals</legend>
 			<label class="field">
 				<span>Visa</span>
-				<select name="visa_type" value={p.visa_type ?? ''}>
+				<select name="visa_type" bind:value={f.visa_type}>
 					<option value="">Choose…</option>
 					{#each VISA_TYPES as v}<option value={v.id}>{v.label}</option>{/each}
 				</select>
 			</label>
 			<div class="two">
-				<label class="field"><span>Visa valid until</span><input name="visa_expiry" type="date" value={p.visa_expiry ?? ''} /></label>
-				<label class="field"><span>Available from</span><input name="available_from" type="date" value={p.available_from ?? ''} /></label>
+				<label class="field"><span>Visa valid until</span><input name="visa_expiry" type="date" bind:value={f.visa_expiry} /></label>
+				<label class="field"><span>Available from</span><input name="available_from" type="date" bind:value={f.available_from} /></label>
 			</div>
 			<div class="field">
 				<span>What are you looking for?</span>
 				<div class="chips-pick">
 					{#each GOALS as g}
-						<label class="choice"><input type="radio" name="goal" value={g.id} checked={p.goal === g.id} /><span>{g.label}</span></label>
+						<label class="choice"><input type="radio" name="goal" value={g.id} bind:group={f.goal} /><span>{g.label}</span></label>
 					{/each}
 				</div>
 			</div>
@@ -98,7 +122,7 @@
 				<div class="chips-pick">
 					{#each JOB_CATEGORIES as c}
 						<label class="choice"
-							><input type="checkbox" name="wanted_categories" value={c.id} checked={p.wanted_categories.includes(c.id)} /><span
+							><input type="checkbox" name="wanted_categories" value={c.id} bind:group={f.wanted_categories} /><span
 								>{c.label}</span
 							></label
 						>
@@ -112,7 +136,7 @@
 			<legend class="section-label">3 · Licence & tickets</legend>
 			<label class="field">
 				<span>Driver licence</span>
-				<select name="licence" value={p.licence ?? ''}>
+				<select name="licence" bind:value={f.licence}>
 					<option value="">Choose…</option>
 					{#each LICENCES as l}<option value={l.id}>{l.label}</option>{/each}
 				</select>
@@ -121,15 +145,15 @@
 				<div class="field">
 					<span>Own car?</span>
 					<div class="chips-pick">
-						<label class="choice"><input type="radio" name="own_car" value="yes" checked={bool(p.own_car) === 'yes'} /><span>Yes</span></label>
-						<label class="choice"><input type="radio" name="own_car" value="no" checked={bool(p.own_car) === 'no'} /><span>No</span></label>
+						<label class="choice"><input type="radio" name="own_car" value="yes" bind:group={f.own_car} /><span>Yes</span></label>
+						<label class="choice"><input type="radio" name="own_car" value="no" bind:group={f.own_car} /><span>No</span></label>
 					</div>
 				</div>
 				<div class="field">
 					<span>Happy to relocate?</span>
 					<div class="chips-pick">
-						<label class="choice"><input type="radio" name="relocate" value="yes" checked={bool(p.relocate) === 'yes'} /><span>Yes</span></label>
-						<label class="choice"><input type="radio" name="relocate" value="no" checked={bool(p.relocate) === 'no'} /><span>No</span></label>
+						<label class="choice"><input type="radio" name="relocate" value="yes" bind:group={f.relocate} /><span>Yes</span></label>
+						<label class="choice"><input type="radio" name="relocate" value="no" bind:group={f.relocate} /><span>No</span></label>
 					</div>
 				</div>
 			</div>
@@ -137,12 +161,12 @@
 				<span>Tickets & licences you have</span>
 				<div class="chips-pick">
 					{#each COMMON_TICKETS as t}
-						<label class="choice"><input type="checkbox" name="tickets" value={t} checked={p.tickets.includes(t)} /><span>{t}</span></label>
+						<label class="choice"><input type="checkbox" name="tickets" value={t} bind:group={f.tickets} /><span>{t}</span></label>
 					{/each}
 				</div>
 			</div>
-			<label class="field"><span>Other tickets</span><input name="tickets_other" value={otherTickets} placeholder="Comma separated, e.g. Gas Test Atmospheres" /></label>
-			<label class="field"><span>Tickets or courses you plan to get</span><input name="planned_tickets" value={p.planned_tickets.join(', ')} placeholder="e.g. First Aid, EWP" /></label>
+			<label class="field"><span>Other tickets</span><input name="tickets_other" bind:value={f.tickets_other} placeholder="Comma separated, e.g. Gas Test Atmospheres" /></label>
+			<label class="field"><span>Tickets or courses you plan to get</span><input name="planned_tickets" bind:value={f.planned_tickets} placeholder="e.g. First Aid, EWP" /></label>
 		</fieldset>
 
 		<!-- 4. Experience -->
@@ -178,19 +202,19 @@
 				<span>English</span>
 				<div class="chips-pick">
 					{#each ENGLISH_LEVELS as l}
-						<label class="choice"><input type="radio" name="english_level" value={l.id} checked={p.english_level === l.id} /><span>{l.label}</span></label>
+						<label class="choice"><input type="radio" name="english_level" value={l.id} bind:group={f.english_level} /><span>{l.label}</span></label>
 					{/each}
 				</div>
 			</div>
-			<label class="field"><span>Other languages</span><input name="languages" value={p.languages ?? ''} placeholder="e.g. Italian (native), Spanish" /></label>
-			<label class="field"><span>Education</span><input name="education" value={p.education ?? ''} placeholder="e.g. Bachelor in Business, Italy (2022)" /></label>
+			<label class="field"><span>Other languages</span><input name="languages" bind:value={f.languages} placeholder="e.g. Italian (native), Spanish" /></label>
+			<label class="field"><span>Education</span><input name="education" bind:value={f.education} placeholder="e.g. Bachelor in Business, Italy (2022)" /></label>
 			<label class="field">
 				<span>Your strengths, in your words</span>
-				<textarea name="strengths" rows="3" placeholder="e.g. I learn fast, I'm always on time, I was promoted to team leader…">{p.strengths ?? ''}</textarea>
+				<textarea name="strengths" rows="3" bind:value={f.strengths} placeholder="e.g. I learn fast, I'm always on time, I was promoted to team leader…"></textarea>
 			</label>
 			<label class="field">
 				<span>Anything else an employer should know?</span>
-				<textarea name="about" rows="3" placeholder="e.g. I want to settle in WA long term and start a trade next year">{p.about ?? ''}</textarea>
+				<textarea name="about" rows="3" bind:value={f.about} placeholder="e.g. I want to settle in WA long term and start a trade next year"></textarea>
 			</label>
 		</fieldset>
 
